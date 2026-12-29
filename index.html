@@ -49,6 +49,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 textarea{font:400 1rem Nunito,sans-serif;border-radius:20px;padding:12px 20px;border:2px solid var(--berry);color:var(--ink);background:var(--card);resize:vertical}
 #list article{position:relative;text-align:left;background:var(--card);border-radius:20px;padding:12px 18px;margin-top:10px;overflow-wrap:anywhere;white-space:pre-wrap}
 #list b{color:var(--gold)}
+#list time{display:block;margin-top:6px;font-size:.8rem;opacity:.7}
 </style>
 </head>
 <body>
@@ -156,8 +157,9 @@ const API='https://fousszayoxsuuynkkioj.supabase.co/rest/v1/';
 const KEY='sb_publishable_f2erN35l8heqaAt31ZMdOA_QKgV1ALm';
 const api=(path,body)=>fetch(API+path,{method:body?'POST':'GET',headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)}).then(async r=>{if(!r.ok)throw Error(r.status);const t=await r.text();return t?JSON.parse(t):null});
 let pass='';
-async function load(){try{const rows=await api('wall?select=id,name,text&order=created_at.desc&limit=100');
+async function load(){try{const rows=await api('wall?select=id,name,text,created_at&order=created_at.desc&limit=100');
 $('list').replaceChildren(...rows.map(w=>{const a=document.createElement('article'),n=document.createElement('b');n.textContent=w.name;a.append(n,'\n'+w.text);
+const tm=document.createElement('time');tm.dateTime=w.created_at;tm.textContent=new Date(w.created_at).toLocaleString('ru-RU',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});a.append(tm);
 if(pass){const d=document.createElement('button');d.className='b';d.textContent='Удалить';d.onclick=()=>remove(w.id);a.append('\n',d)}return a}));
 $('ws').textContent=rows.length?'':'Пока пусто. Оставьте первое поздравление!'}catch(e){$('ws').textContent='Не удалось загрузить поздравления. Обновите страницу чуть позже.'}}
 $('wf').onsubmit=async e=>{e.preventDefault();const name=$('wn').value.trim(),text=$('wt').value.trim(),btn=e.target.querySelector('button');if(!name||!text)return;btn.disabled=true;
