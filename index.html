@@ -50,6 +50,18 @@ textarea{font:400 1rem Nunito,sans-serif;border-radius:20px;padding:12px 20px;bo
 #list article{position:relative;text-align:left;background:var(--card);border-radius:20px;padding:12px 18px;margin-top:10px;overflow-wrap:anywhere;white-space:pre-wrap}
 #list b{color:var(--gold)}
 #list time{display:block;margin-top:6px;font-size:.8rem;opacity:.7}
+#open{margin:4px}
+#card{width:min(92vw,420px);max-height:92dvh;border:2px solid var(--gold);border-radius:28px;padding:18px;color:var(--ink);background:linear-gradient(170deg,var(--bg),var(--bg2));text-align:center}
+#card::backdrop{background:#000b}
+#art{width:min(100%,46dvh);aspect-ratio:1;margin:auto;border-radius:28px;overflow:hidden}
+#art>*{display:block;width:100%;height:100%;object-fit:cover;animation:in .5s}
+@keyframes in{from{opacity:0;transform:scale(.9)}}
+#msg{min-height:6em;font-weight:700}
+#nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#nav button,#card .b{width:auto;padding:10px 16px}
+.tw{animation:blink 1s infinite alternate}
+#pic{max-width:100%;border-radius:24px}
+a.b{display:inline-block;border:2px solid var(--berry);border-radius:40px;padding:10px 22px;color:var(--ink);text-decoration:none;font-weight:700}
 </style>
 </head>
 <body>
@@ -81,7 +93,20 @@ textarea{font:400 1rem Nunito,sans-serif;border-radius:20px;padding:12px 20px;bo
 <div id="list"></div>
 
 <h2>Подпишите открытку</h2>
-<input id="name" maxlength="30" placeholder="Имя получателя" aria-label="Имя получателя">
+<input id="name" maxlength="30" placeholder="Ваше имя" aria-label="Ваше имя">
+<button class="b" id="open">Показать открытку</button>
+
+<h2>Открытка-картинка для близкого</h2>
+<input id="to" maxlength="20" placeholder="Кого поздравляем?" aria-label="Кого поздравляем">
+<button class="b" id="make">Создать картинку</button>
+<div id="out" hidden><p id="load">Рисуем открытку…</p><img id="pic" alt="Готовая открытка">
+<p><a class="b" id="save">Скачать</a> <button class="b" id="again">Другой вариант</button></p></div>
+
+<dialog id="card" aria-label="Открытка">
+<div id="art"></div><p id="msg" aria-live="polite"></p>
+<div id="nav"><button class="b" id="prev">← Назад</button><span id="num"></span><button class="b" id="next">Вперёд →</button></div>
+<button class="b" id="exit">Закрыть открытку</button>
+</dialog>
 
 <section id="after" hidden>
 <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l7 20 21 8-21 8-7 20-7-20-21-8 21-8z" fill="#ffc43d"/><circle cx="52" cy="10" r="4" fill="#ff5c8a"/><circle cx="12" cy="52" r="3" fill="#4ee6b8"/></svg>
@@ -114,7 +139,7 @@ function boom(px,py){const c=colors[Math.random()*5|0];for(let i=0;i<(calm?14:60
 for(const f of flakes){f.y=(f.y+f.r*.4)%H;f.x+=Math.sin(f.y/50)*.4;x.beginPath();x.arc(f.x%W,f.y,f.r,0,7);x.fill()}
 for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.98;p.l-=.015;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.5,0,7);x.fill()}
 sparks=sparks.filter(p=>p.l>0);x.globalAlpha=1;requestAnimationFrame(draw)})();
-addEventListener('click',e=>{if(!e.target.closest('button,input,textarea'))boom(e.clientX,e.clientY)});
+addEventListener('click',e=>{if(!e.target.closest('button,input,textarea,dialog,a'))boom(e.clientX,e.clientY)});
 // Jingle Bells (припев): нота и длительность в восьмых
 const head='E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 ';
 const song=(head+'E1 D1 D1 E1 D2 G2 '+head+'G1 G1 F1 D1 C4').split(' ');
@@ -171,6 +196,46 @@ let ak='',at=[];
 addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||e.repeat)return;ak=(ak+e.key.toLowerCase()).slice(-5);if(ak==='admin'){ak='';admin()}});
 $('wh').addEventListener('click',()=>{const t=Date.now();at=at.filter(x=>t-x<2000);at.push(t);if(at.length===5){at=[];admin()}});
 load();setInterval(()=>{if(!document.hidden)load()},20000);
+
+// Анимированные рисунки
+const dots=(a,r)=>a.map(([x,y],i)=>`<circle class="tw" style="animation-delay:${i*.23}s" cx="${x}" cy="${y}" r="${r}" fill="${colors[i%5]}"/>`).join('');
+const svg=b=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="600" height="600"><rect width="200" height="200" fill="#1d1650"/>${dots([[20,25],[60,15],[170,30],[185,90],[15,110],[150,12]],2.5)}${b}</svg>`;
+const arts=[
+svg('<path d="M90 160h20v22H90z" fill="#8a5533"/><path d="M100 25l38 52h-18l34 46h-22l33 42H35l33-42H46l34-46H62z" fill="#1fa97a"/><path d="M100 8l6 13 14 2-10 9 3 14-13-7-13 7 3-14-10-9 14-2z" fill="#ffd166"/>'+dots([[95,65],[115,95],[80,110],[125,140],[70,148],[100,135]],6)),
+svg('<ellipse cx="100" cy="185" rx="90" ry="20" fill="#dbe8ff"/><g fill="#fff"><circle cx="100" cy="140" r="42"/><circle cx="100" cy="80" r="30"/></g><path d="M72 58h56v-8h-12V22H84v28H72z" fill="#ff5c8a"/><path d="M75 105q25 12 50 0v12q-25 12-50 0z" fill="#4ee6b8"/><g fill="#222"><circle cx="90" cy="74" r="4"/><circle cx="110" cy="74" r="4"/><circle cx="100" cy="135" r="4"/><circle cx="100" cy="155" r="4"/></g><path d="M100 82l24 7-24 4z" fill="#ff9933"/>'),
+svg('<rect x="50" y="95" width="100" height="80" rx="6" fill="#e8366f"/><rect x="42" y="75" width="116" height="28" rx="6" fill="#ff5c8a"/><path d="M90 75h20v100H90z" fill="#ffd166"/><path d="M100 75C45 65 70 15 100 75C130 15 155 65 100 75Z" fill="none" stroke="#ffd166" stroke-width="9"/>'+dots([[40,55],[160,55],[100,30],[30,150],[172,140]],6)),
+svg('<circle cx="100" cy="105" r="68" fill="#fff" stroke="#ffd166" stroke-width="10"/><path d="M100 105V55M100 105V68" stroke="#1d1650" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="105" r="7" fill="#ff5c8a"/>'+dots([[100,15],[35,45],[165,45],[25,175],[175,175]],8))];
+
+// Листаемая открытка
+const pages=[n=>`${n}, с Новым годом! Пусть 2027-й начнётся с улыбки и тёплых объятий.`,n=>`${n}, желаю здоровья и бодрости, чтобы сил хватало на всё задуманное.`,n=>`${n}, пусть год принесёт приятные сюрпризы и исполнит то, о чём давно мечтается.`,n=>`${n}, пусть дома всегда будет уютно, а рядом будут любимые люди. С праздником!`];
+let pg=0;
+const who=()=>nm.value.trim()||'Дорогой друг';
+function page(){$('art').innerHTML=arts[pg];$('msg').textContent=pages[pg](who());$('num').textContent=(pg+1)+' / '+pages.length;
+$('prev').style.visibility=pg?'visible':'hidden';$('next').style.visibility=pg<3?'visible':'hidden';$('exit').style.visibility=pg===3?'visible':'hidden';
+const n=pg,g=new Image();g.alt='';g.onload=()=>{if(n===pg)$('art').replaceChildren(g)};g.src=(n+1)+'.gif'}
+const turn=d=>{const n=Math.min(3,Math.max(0,pg+d));if(n!==pg){pg=n;page();tone(660+pg*110,.3)}};
+$('open').onclick=()=>{pg=0;page();$('card').showModal()};
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);$('exit').onclick=()=>$('card').close();
+$('card').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1)});
+let sx=0;$('card').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+$('card').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)turn(d<0?1:-1)});
+
+// Картинка для близкого
+const wish=['Пусть новый год подарит радость, здоровье и много счастливых дней!','Пусть мечты сбываются, а рядом будут те, кого любишь!','Тепла в доме, удачи в делах и чудес на каждом шагу!'];
+const themes=[['#1d1650','#5b1a6e'],['#0b3d3a','#1d1650'],['#7a1238','#2b0f3f']];
+let v=0;
+function make(){const name=$('to').value.trim();if(!name){$('to').focus();return}
+$('out').hidden=false;$('load').hidden=false;$('pic').hidden=true;$('save').parentNode.hidden=true;
+const i=v++,im=new Image();
+im.onload=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),t=themes[i%3],gr=g.createLinearGradient(0,0,500,1350);gr.addColorStop(0,t[0]);gr.addColorStop(1,t[1]);g.fillStyle=gr;g.fillRect(0,0,1080,1350);
+for(let k=0;k<160;k++){g.fillStyle=k%4?'#fff8':colors[k%5];g.beginPath();g.arc(Math.random()*1080,Math.random()*1350,Math.random()*5+1,0,7);g.fill()}
+g.textAlign='center';g.fillStyle='#ffd166';g.font='800 76px Unbounded,sans-serif';g.fillText(name+',',540,150,980);g.fillStyle='#fff';g.fillText('с Новым годом!',540,250,980);
+g.save();g.beginPath();if(g.roundRect)g.roundRect(215,310,650,650,60);else g.rect(215,310,650,650);g.clip();g.drawImage(im,215,310,650,650);g.restore();
+g.font='700 44px Nunito,sans-serif';let line='',y=1050;for(const w of wish[i%3].split(' ')){if(g.measureText(line+w).width>900){g.fillText(line,540,y);y+=62;line=''}line+=w+' '}g.fillText(line,540,y);
+g.fillStyle='#ffd166';g.font='800 60px Unbounded,sans-serif';g.fillText('2027',540,1290);
+setTimeout(()=>{$('pic').src=$('save').href=c.toDataURL('image/png');$('save').download='otkrytka-2027.png';$('load').hidden=true;$('pic').hidden=false;$('save').parentNode.hidden=false;boom(W/2,H/2)},900)};
+im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(arts[i%4])}
+$('make').onclick=$('again').onclick=make;
 </script>
 </body>
 </html>
