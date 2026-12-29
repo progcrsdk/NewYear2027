@@ -61,6 +61,9 @@ textarea{font:400 1rem Nunito,sans-serif;border-radius:20px;padding:12px 20px;bo
 #nav button,#card .b{width:auto;padding:10px 16px}
 .tw{animation:blink 1s infinite alternate}
 #pic{max-width:100%;border-radius:24px}
+#acts{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:20px}
+#art{display:grid;place-items:center}
+@media(max-width:480px){#acts{flex-direction:column}#acts .b{width:100%;text-align:center}}
 a.b{display:inline-block;border:2px solid var(--berry);border-radius:40px;padding:10px 22px;color:var(--ink);text-decoration:none;font-weight:700}
 </style>
 </head>
@@ -100,11 +103,12 @@ a.b{display:inline-block;border:2px solid var(--berry);border-radius:40px;paddin
 <input id="to" maxlength="20" placeholder="Кого поздравляем?" aria-label="Кого поздравляем">
 <button class="b" id="make">Создать картинку</button>
 <div id="out" hidden><p id="load">Рисуем открытку…</p><img id="pic" alt="Готовая открытка">
-<p><a class="b" id="save">Скачать</a> <button class="b" id="again">Другой вариант</button></p></div>
+<p id="acts"><a class="b" id="save">Скачать</a> <button class="b" id="again">Другой вариант</button></p></div>
 
 <dialog id="card" aria-label="Открытка">
 <div id="art"></div><p id="msg" aria-live="polite"></p>
 <div id="nav"><button class="b" id="prev">← Назад</button><span id="num"></span><button class="b" id="next">Вперёд →</button></div>
+<small style="display:block;opacity:.7">Анимации: Tenor</small>
 <button class="b" id="exit">Закрыть открытку</button>
 </dialog>
 
@@ -208,11 +212,20 @@ svg('<circle cx="100" cy="105" r="68" fill="#fff" stroke="#ffd166" stroke-width=
 
 // Листаемая открытка
 const pages=[n=>`${n}, с Новым годом! Пусть 2027-й начнётся с улыбки и тёплых объятий.`,n=>`${n}, желаю здоровья и бодрости, чтобы сил хватало на всё задуманное.`,n=>`${n}, пусть год принесёт приятные сюрпризы и исполнит то, о чём давно мечтается.`,n=>`${n}, пусть дома всегда будет уютно, а рядом будут любимые люди. С праздником!`];
+// Прямые ссылки на анимации Tenor (по порядку страниц)
+const T='https://media.tenor.com/';
+const MEDIA=[T+'BGkJ6e8pdqQAAAPo/gatsby-cheers.mp4',T+'r1i7CddcqVIAAAPo/christmas-christmas-tree.mp4',T+'lgYzuW5fBvAAAAPo/happy-birthday-bon-anniversaire.mp4','https://media1.tenor.com/m/Yam5T7jLrWcAAAAC/santa-chimney.gif'];
+let media;
+// загружаем всё заранее; пока грузится или не открылось, виден рисунок
+function preload(){if(media)return;media=MEDIA.map((src,i)=>{const pic='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(arts[i]);
+const fail=el=>()=>{el.onerror=null;const f=new Image();f.src=pic;f.alt='';media[i]=f;if($('card').open&&pg===i)$('art').replaceChildren(f)};
+if(src.endsWith('.mp4')){const v=document.createElement('video');v.muted=v.loop=v.autoplay=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.poster=pic;v.onerror=fail(v);v.src=src;return v}
+const g=new Image();g.alt='Новогодняя гифка';g.src=pic;const l=new Image();l.onload=()=>g.src=src;l.src=src;return g})}
+addEventListener('load',preload);
 let pg=0;
 const who=()=>nm.value.trim()||'Дорогой друг';
-function page(){$('art').innerHTML=arts[pg];$('msg').textContent=pages[pg](who());$('num').textContent=(pg+1)+' / '+pages.length;
-$('prev').style.visibility=pg?'visible':'hidden';$('next').style.visibility=pg<3?'visible':'hidden';$('exit').style.visibility=pg===3?'visible':'hidden';
-const n=pg,g=new Image();g.alt='';g.onload=()=>{if(n===pg)$('art').replaceChildren(g)};g.src=(n+1)+'.gif'}
+function page(){preload();$('art').replaceChildren(media[pg]);if(media[pg].play)media[pg].play().catch(()=>{});$('msg').textContent=pages[pg](who());$('num').textContent=(pg+1)+' / '+pages.length;
+$('prev').style.visibility=pg?'visible':'hidden';$('next').style.visibility=pg<3?'visible':'hidden';$('exit').style.visibility=pg===3?'visible':'hidden';}
 const turn=d=>{const n=Math.min(3,Math.max(0,pg+d));if(n!==pg){pg=n;page();tone(660+pg*110,.3)}};
 $('open').onclick=()=>{pg=0;page();$('card').showModal()};
 $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);$('exit').onclick=()=>$('card').close();
