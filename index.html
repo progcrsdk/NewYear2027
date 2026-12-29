@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>С Новым 2027 годом!</title>
+<meta name="claude:search" content="Новогодняя открытка на русском с обратным отсчётом до 2027 года. Есть снегопад, гирлянда, салют по нажатию, подарки с предсказаниями и раздел, который открывается после полуночи, с салютом под Jingle Bells.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e8f0ff;--bg2:#fbe9f3;--ink:#211a4d;--card:#ffffffcc;--gold:#a85d00;--berry:#c91f5b;--snow:#8fa8e0;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#110d33;--bg2:#3a1450;--ink:#f6f2ff;--card:#ffffff14;--gold:#ffd166;--berry:#ff5c8a;--snow:#fff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#110d33;--bg2:#3a1450;--ink:#f6f2ff;--card:#ffffff14;--gold:#ffd166;--berry:#ff5c8a;--snow:#fff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(170deg,var(--bg),var(--bg2));color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+main{max-width:760px;margin:auto;padding:12px 16px 48px}
+#garland{display:flex;justify-content:space-between;border-top:2px solid var(--ink);margin-bottom:28px}
+#garland button{width:16px;height:26px;border:0;padding:0;border-radius:50% 50% 50% 50%/35% 35% 65% 65%;background:var(--c);box-shadow:0 0 16px var(--c);cursor:pointer;animation:blink 1.8s infinite alternate}
+@keyframes blink{to{opacity:.35}}
+h1{font:800 clamp(1.7rem,7vw,3.2rem)/1.2 Unbounded,system-ui,sans-serif;margin:0 0 12px;overflow-wrap:anywhere}
+#timer{display:flex;justify-content:center;gap:clamp(6px,2vw,16px);margin:24px 0 8px;font-family:Unbounded,system-ui,sans-serif}
+.u{flex:1;max-width:200px;background:var(--card);border-radius:24px 24px 48px 48px;padding:20px 4px}
+.u b{display:block;font-size:clamp(2.2rem,11vw,4.6rem);color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}
+.u span{font:700 .85rem Nunito,sans-serif}
+.bar{height:8px;border-radius:8px;background:var(--card);overflow:hidden;margin:16px 0 4px}
+#fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--berry))}
+h2{font:400 1.25rem Unbounded,system-ui,sans-serif;margin:40px 0 12px}
+button.b,input{font:700 1rem Nunito,sans-serif;border-radius:40px;padding:12px 22px;border:2px solid var(--berry);color:var(--ink);background:var(--card)}
+button.b{cursor:pointer}button.b:hover{background:var(--berry);color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#gifts{display:flex;justify-content:center;gap:24px}
+#gifts button{font-size:3.4rem;background:none;border:0;cursor:pointer;transition:transform .2s}
+#gifts button:hover{transform:rotate(-10deg) scale(1.15)}
+#wish{min-height:3em;font-weight:700;font-size:1.15rem}
+input{width:min(100%,260px);margin:4px}
+#gifts svg{width:clamp(64px,20vw,88px);height:auto;display:block}
+#timer{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#after{margin-top:40px;padding:24px 16px;border:2px solid var(--gold);border-radius:120px 120px 24px 24px;background:var(--card)}
+#after h2{margin-top:8px}
+#after>svg{width:72px}
+#big{position:fixed;left:0;right:0;top:35%;z-index:6;pointer-events:none;font:800 clamp(4rem,24vw,12rem)/1 Unbounded,system-ui,sans-serif;color:var(--gold);text-shadow:0 0 32px var(--berry);animation:pulse .9s infinite alternate}
+#big[hidden]{display:none}
+@keyframes pulse{to{transform:scale(1.1)}}
+@media(max-width:480px){body{font-size:16px}main{padding:10px 12px 40px}.u{padding:16px 2px}#gifts{gap:8px}input,button.b{width:100%}#garland{margin-bottom:20px}#garland button{width:13px;height:22px}}
+@media(prefers-reduced-motion:reduce){#big,#garland button{animation:none}}
+#wf{display:grid;gap:8px}#wf input,#wf textarea{width:100%;margin:0}
+textarea{font:400 1rem Nunito,sans-serif;border-radius:20px;padding:12px 20px;border:2px solid var(--berry);color:var(--ink);background:var(--card);resize:vertical}
+#list article{position:relative;text-align:left;background:var(--card);border-radius:20px;padding:12px 18px;margin-top:10px;overflow-wrap:anywhere;white-space:pre-wrap}
+#list b{color:var(--gold)}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main>
+<div id="garland" aria-label="Гирлянда"></div>
+<h1 id="title">С наступающим Новым годом!</h1>
+<p id="sub">Пусть 2027-й будет щедрым на радость, тепло и хорошие новости.</p>
+<p>До Нового года осталось:</p>
+<div id="timer" role="timer">
+<div class="u"><b id="h">00</b><span>часов</span></div>
+<div class="u"><b id="m">00</b><span>минут</span></div>
+<div class="u"><b id="s">00</b><span>секунд</span></div>
+</div>
+<div class="bar"><div id="fill"></div></div>
+<small id="pct"></small>
+
+<h2>Выберите подарок</h2>
+<div id="gifts"><button aria-label="Подарочная коробка"><svg viewBox="0 0 64 64"><rect x="10" y="28" width="44" height="30" rx="3" fill="#e8366f"/><rect x="6" y="20" width="52" height="11" rx="3" fill="#ff5c8a"/><path d="M28 20h8v38h-8z" fill="#ffd166"/><path d="M32 20C10 16 20-1 32 20C44-1 54 16 32 20Z" fill="none" stroke="#ffb627" stroke-width="4"/></svg></button><button aria-label="Ёлка"><svg viewBox="0 0 64 64"><path d="M28 50h8v10h-8z" fill="#8a5533"/><path d="M32 8L48 27H41L53 41H45L57 53H7L19 41H11L23 27H16Z" fill="#1fa97a"/><path d="M32 1l3 6 6 1-4.500 4 1 6-5.500-3-5.500 3 1-6L23 8l6-1z" fill="#ffc43d"/><g fill="#ff5c8a"><circle cx="28" cy="27" r="3"/><circle cx="39" cy="37" r="3"/><circle cx="22" cy="46" r="3"/></g><circle cx="38" cy="48" r="3" fill="#ffd166"/></svg></button><button aria-label="Носок с подарком"><svg viewBox="0 0 64 64"><path d="M20 14h24v24c0 6-3 9-8 13l-8 7c-9 7-22-6-13-14l5-5z" fill="#4a8fe7"/><rect x="17" y="6" width="30" height="13" rx="5" fill="#fff" stroke="#9fb4dd"/><path d="M20 29h24M20 36h24" stroke="#ffd166" stroke-width="4"/></svg></button></div>
+<p id="wish" aria-live="polite">Внутри каждого спрятано предсказание.</p>
+
+<h2 id="wh">Стена поздравлений</h2>
+<form id="wf">
+<input id="wn" maxlength="30" required placeholder="Ваше имя" aria-label="Ваше имя">
+<textarea id="wt" maxlength="300" rows="3" required placeholder="Ваше поздравление" aria-label="Ваше поздравление"></textarea>
+<button class="b">Отправить поздравление</button>
+</form>
+<p id="ws" aria-live="polite">Загружаем поздравления…</p>
+<div id="list"></div>
+
+<h2>Подпишите открытку</h2>
+<input id="name" maxlength="30" placeholder="Имя получателя" aria-label="Имя получателя">
+
+<section id="after" hidden>
+<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l7 20 21 8-21 8-7 20-7-20-21-8 21-8z" fill="#ffc43d"/><circle cx="52" cy="10" r="4" fill="#ff5c8a"/><circle cx="12" cy="52" r="3" fill="#4ee6b8"/></svg>
+<h2>2027 год открыт!</h2>
+<p>Пусть в этом году близкие будут рядом, планы сбываются, а поводов для улыбки хватает на все 365 дней.</p>
+<p>Хотите пережить полночь ещё раз?</p>
+<button class="b" id="replay">Включить праздник</button>
+</section>
+<div id="big" hidden aria-hidden="true">2027</div>
+<p><small>Нажмите на свободное место, чтобы запустить салют. Лампочки тоже нажимаются.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const colors=['#ffd166','#ff5c8a','#4ee6b8','#6cb8ff','#c792ff'];
+let audio;
+function unlock(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}}
+addEventListener('pointerdown',unlock);addEventListener('touchend',unlock);
+function tone(f,d=.5,delay=0,type='sine'){unlock();try{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.14,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d);return o}catch(e){}}
+
+for(let i=0;i<14;i++){const b=document.createElement('button');let c=i%5;b.setAttribute('aria-label','Лампочка '+(i+1));
+const set=()=>b.style.setProperty('--c',colors[c]);set();b.style.animationDelay=i*.17+'s';
+b.onclick=()=>{c=(c+1)%5;set();tone([523,587,659,698,784,880,988][i%7])};$('garland').append(b)}
+
+const cv=$('sky'),x=cv.getContext('2d');let W,H,sparks=[];
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}size();onresize=size;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flakes=Array.from({length:calm?0:90},()=>({x:Math.random()*2000,y:Math.random()*1000,r:Math.random()*2.5+1}));
+function boom(px,py){const c=colors[Math.random()*5|0];for(let i=0;i<(calm?14:60);i++){const a=Math.random()*6.28,v=Math.random()*5+1;sparks.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}}
+(function draw(){x.clearRect(0,0,W,H);x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--snow');x.globalAlpha=.7;
+for(const f of flakes){f.y=(f.y+f.r*.4)%H;f.x+=Math.sin(f.y/50)*.4;x.beginPath();x.arc(f.x%W,f.y,f.r,0,7);x.fill()}
+for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.98;p.l-=.015;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.5,0,7);x.fill()}
+sparks=sparks.filter(p=>p.l>0);x.globalAlpha=1;requestAnimationFrame(draw)})();
+addEventListener('click',e=>{if(!e.target.closest('button,input,textarea'))boom(e.clientX,e.clientY)});
+// Jingle Bells (припев): нота и длительность в восьмых
+const head='E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 ';
+const song=(head+'E1 D1 D1 E1 D2 G2 '+head+'G1 G1 F1 D1 C4').split(' ');
+const hz={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99};
+let notes=[],timers=[];
+function stop(){notes.forEach(o=>{try{o.stop()}catch(e){}});timers.forEach(clearTimeout);notes=[];timers=[];$('big').hidden=true;$('replay').textContent='Включить праздник'}
+function show(){stop();unlock();$('big').hidden=false;$('replay').textContent='Остановить';let t=.1;
+for(const n of song){const len=+n.slice(1)*.21;for(const[k,type]of[[1,'triangle'],[2,'sine']]){const o=tone(hz[n[0]]*k,len*(k>1?.6:.97),t,type);if(o)notes.push(o)}t+=len}
+for(let i=0;i<t*2.5;i++)timers.push(setTimeout(()=>boom(Math.random()*W,Math.random()*H*.6),i*400));
+timers.push(setTimeout(stop,t*1000+500))}
+$('replay').onclick=()=>$('big').hidden?show():stop();
+
+// Секрет: набрать 2027 на клавиатуре или 5 раз быстро нажать на таймер
+const secret=()=>$('big').hidden?show():stop();
+let typed='',taps=[];
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||e.repeat)return;typed=(typed+e.key).slice(-4);if(typed==='2027'){typed='';secret()}});
+$('timer').addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2000);taps.push(t);if(taps.length===5){taps=[];secret()}});
+
+const wishes=['В новом году вас ждёт путешествие, о котором будете долго вспоминать.','Одна давняя мечта наконец станет планом, а потом и реальностью.','Весной придёт отличная новость.','Вы встретите человека, с которым легко смеяться.','Ваши старания заметят и по достоинству оценят.','Дома будет уютно, а в кошельке спокойно.','Новое увлечение подарит вам море энергии.','Удача заглянет именно тогда, когда будет нужнее всего.'];
+let last=-1;
+document.querySelectorAll('#gifts button').forEach(b=>b.onclick=()=>{let n;do n=Math.random()*wishes.length|0;while(n===last);last=n;$('wish').textContent=wishes[n];tone(880);const r=b.getBoundingClientRect();boom(r.x+r.width/2,r.y)});
+
+const nm=$('name');
+function sign(){const v=nm.value.trim();$('title').textContent=v?v+', с Новым годом!':'С наступающим Новым годом!';try{localStorage.setItem('ny-name',v)}catch(e){}}
+nm.oninput=sign;try{nm.value=localStorage.getItem('ny-name')||''}catch(e){}if(nm.value)sign();
+
+const now0=new Date(),target=new Date(2027,0,1),start=new Date(2026,0,1);
+let done=false;const wasBefore=now0<target;
+if(location.hash==='#preview')$('after').hidden=false;
+const two=n=>String(n).padStart(2,'0');
+function tick(){const now=Date.now(),left=Math.max(0,Math.ceil((target-now)/1000));
+$('h').textContent=two(left/3600|0);$('m').textContent=two(left%3600/60|0);$('s').textContent=two(left%60);
+const p=Math.min(100,(now-start)/(target-start)*100);$('fill').style.width=p+'%';
+$('pct').textContent=p<100?'2026 год пройден на '+p.toFixed(3)+'%':'2027 год начался';
+if(left===0&&!done){done=true;$('sub').textContent='Ура! С Новым годом! Счастья, здоровья и чудес!';$('after').hidden=false;if(wasBefore)show()}}
+tick();setInterval(tick,1000);
+
+// Стена поздравлений (Supabase)
+const API='https://fousszayoxsuuynkkioj.supabase.co/rest/v1/';
+const KEY='sb_publishable_f2erN35l8heqaAt31ZMdOA_QKgV1ALm';
+const api=(path,body)=>fetch(API+path,{method:body?'POST':'GET',headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)}).then(async r=>{if(!r.ok)throw Error(r.status);const t=await r.text();return t?JSON.parse(t):null});
+let pass='';
+async function load(){try{const rows=await api('wall?select=id,name,text&order=created_at.desc&limit=100');
+$('list').replaceChildren(...rows.map(w=>{const a=document.createElement('article'),n=document.createElement('b');n.textContent=w.name;a.append(n,'\n'+w.text);
+if(pass){const d=document.createElement('button');d.className='b';d.textContent='Удалить';d.onclick=()=>remove(w.id);a.append('\n',d)}return a}));
+$('ws').textContent=rows.length?'':'Пока пусто. Оставьте первое поздравление!'}catch(e){$('ws').textContent='Не удалось загрузить поздравления. Обновите страницу чуть позже.'}}
+$('wf').onsubmit=async e=>{e.preventDefault();const name=$('wn').value.trim(),text=$('wt').value.trim(),btn=e.target.querySelector('button');if(!name||!text)return;btn.disabled=true;
+try{await api('wall',{name,text});$('wt').value='';await load();boom(W/2,H/2)}catch(err){$('ws').textContent='Не отправилось. Текст сохранён в поле, попробуйте ещё раз.'}btn.disabled=false};
+async function remove(id){try{const ok=await api('rpc/delete_wish',{wish_id:id,pass});if(!ok){pass='';alert('Неверный пароль')}await load()}catch(e){alert('Не удалось удалить')}}
+// Режим удаления: набрать admin или 5 раз нажать на заголовок стены
+function admin(){pass=pass?'':(prompt('Пароль для удаления')||'');load()}
+let ak='',at=[];
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||e.repeat)return;ak=(ak+e.key.toLowerCase()).slice(-5);if(ak==='admin'){ak='';admin()}});
+$('wh').addEventListener('click',()=>{const t=Date.now();at=at.filter(x=>t-x<2000);at.push(t);if(at.length===5){at=[];admin()}});
+load();setInterval(()=>{if(!document.hidden)load()},20000);
+</script>
+</body>
+</html>
